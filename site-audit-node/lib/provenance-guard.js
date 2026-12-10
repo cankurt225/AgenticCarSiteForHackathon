@@ -128,7 +128,7 @@ export class ProvenanceGuard {
     const vins = Array.from(new Set(raw.toUpperCase().match(/\b[A-HJ-NPR-Z0-9]{17}\b/g) || []));
     const campaigns = Array.from(new Set(raw.toUpperCase().match(/\b\d{2}[VEC]\d{6}\b/g) || []));
     const verdicts = Array.from(
-      new Set(raw.toUpperCase().match(/\b(?:VERIFIED_CLEAN|CLAIM_MISMATCH|CAUTION_TELEMETRY)\b/g) || [])
+      new Set(raw.toUpperCase().match(/\b(?:VERIFIED_CLEAN|CLAIM_MISMATCH|CAUTION_TELEMETRY|LOW_CONCERN|MODERATE_CONCERN|HIGH_CONCERN)\b/g) || [])
     );
     return { vins, campaigns, verdicts };
   }

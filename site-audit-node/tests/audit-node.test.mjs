@@ -6,6 +6,7 @@ import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 import { buildToolTable, runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
 import { NhtsaAuditor } from "../lib/nhtsa-auditor.js";
+import { mockNhtsaFetch } from "./mock_nhtsa.mjs";
 import { StubDocument } from "./stub_document.mjs";
 import { StubOption } from "./stub_option.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
@@ -81,86 +82,22 @@ test("audit-node local actions fit within CALL_BUDGET and bridge shares reads wi
 
 test("batchAuditVins enforces <= 5 items and catches mismatch deterministically", async () => {
   const tooMany = await NhtsaAuditor.batchAuditVins(
-    Array.from({ length: 6 }, () => ({ vin: "WA1FVAF13MD011794" }))
+    Array.from({ length: 6 }, () => ({ vin: "2HKRW1H50JH000001" }))
   );
   assert.equal(tooMany.ok, false);
 
-  const mockFetch = async (url) => {
-    if (url.includes("DecodeVinValues")) {
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({
-          Results: [
-            {
-              VIN: "2HKRW1H50JH000001",
-              ErrorCode: "0",
-              ModelYear: "2018",
-              Make: "HONDA",
-              Model: "CR-V",
-              Trim: "EX",
-              DriveType: "4x2",
-              DisplacementL: "1.5",
-              FuelTypePrimary: "Gasoline",
-            },
-          ],
-        }),
-      };
-    }
-    if (url.includes("SafetyRatings/modelyear")) {
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({ Results: [{ VehicleDescription: "2018 Honda CR-V SUV FWD", VehicleId: 12345 }] }),
-      };
-    }
-    if (url.includes("SafetyRatings/VehicleId")) {
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({
-          Results: [{ OverallRating: "5", OverallFrontCrashRating: "5", OverallSideCrashRating: "5", RolloverRating: "4" }],
-        }),
-      };
-    }
-    if (url.includes("fueleconomy.gov/ws/rest/vehicle/menu/model")) {
-      return { ok: true, status: 200, json: async () => ({ menuItem: [{ value: "CR-V 2WD" }, { value: "CR-V 4WD" }] }) };
-    }
-    if (url.includes("fueleconomy.gov/ws/rest/vehicle/menu/options")) {
-      // Test single-object menuItem normalization from XML-to-JSON conversion
-      return { ok: true, status: 200, json: async () => ({ menuItem: { text: "Auto, 1.5 L", value: "39999" } }) };
-    }
-    if (url.includes("fueleconomy.gov/ws/rest/vehicle/39999")) {
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({
-          id: "39999",
-          model: "CR-V 2WD",
-          city08: "28",
-          highway08: "34",
-          comb08: "30",
-          fuelCost08: "1850",
-          fuelType1: "Regular Gasoline",
-          co2TailpipeGpm: "294",
-        }),
-      };
-    }
-    return { ok: true, status: 200, json: async () => ({ results: [] }) };
-  };
-
   const batch = await NhtsaAuditor.batchAuditVins(
     [{ vin: "2HKRW1H50JH000001", claimed: { drivetrain: "AWD", trim: "Touring" } }],
-    [],
-    null,
-    mockFetch
+    { fetchImpl: mockNhtsaFetch }
   );
   assert.equal(batch.ok, true);
   assert.equal(batch.audits[0].claimDiff.verdict, "CLAIM_MISMATCH");
   assert.equal(batch.audits[0].safetyRatings.overallRating, "5");
-  assert.equal(batch.audits[0].fuelEconomy.epaModel, "CR-V 2WD");
+  assert.equal(batch.audits[0].fuelEconomy.epaModel, "CR-V FWD");
   assert.equal(batch.audits[0].fuelEconomy.combinedMpg, 30);
-  assert.equal(batch.audits[0].fuelEconomy.annualFuelCostUsd, 1850);
+  assert.equal(batch.audits[0].fuelEconomy.annualFuelCostUsd, 1650);
+  assert.equal(batch.audits[0].recallSummary.totalRecalls, 1);
+  assert.match(batch.scope, /whole model year/);
 });
 
 test("vin_audit_specialist calls website_audit_vin_live via ScriptedModel", async () => {

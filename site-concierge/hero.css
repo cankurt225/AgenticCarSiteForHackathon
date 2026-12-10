@@ -1,0 +1,345 @@
+/* Hero: 3D elliptical podium + brand showcase. Change the palette here. */
+:root {
+  /* Intro and brand showcase use the dark tones of the palette. */
+  --bg-primary: #141619;
+  --bg-surface: #1e2126;
+  --accent-glow: #9ca3af;
+  --text-main: #f4f3ef;
+  --text-muted: #9ca3af;
+  --grid-line: rgba(244, 243, 239, 0.05);
+  --glass: #1e2126;
+  --glass-border: #2a2e35;
+  --podium-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero.hero-showcase {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 36px 0 40px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--glass-border);
+  margin-top: -1px;
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-surface) 100%);
+  color: var(--text-main);
+  --px: 0;
+  --py: 0;
+}
+
+/* Backdrop: perspective floor grid and a soft studio light, both nudged by the mouse */
+.hero-backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-grid {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -10%;
+  height: 62%;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(700px) rotateX(64deg) translate3d(calc(var(--px) * -28px), 0, 0);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  will-change: transform;
+}
+.hero-light {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto; /* centred without a translate, so the intro's scale grows it in place */
+  top: 8%;
+  width: 70vw;
+  max-width: 900px;
+  aspect-ratio: 2 / 1;
+  background: radial-gradient(ellipse at center, rgba(244, 243, 239, 0.07), rgba(244, 243, 239, 0) 65%);
+  transform: translate3d(calc(var(--px) * 48px), calc(var(--py) * 28px), 0);
+  will-change: transform;
+}
+
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.hero-showcase .eyebrow { color: var(--text-muted); opacity: 1; }
+.hero-showcase h1 { margin: 0 0 10px; font-size: clamp(34px, 4.2vw, 52px); line-height: 1.04; letter-spacing: -0.02em; }
+.hero-showcase .hero-sub { margin: 0; color: var(--text-muted); opacity: 1; max-width: 560px; font-size: 15px; }
+
+/* Podium stage. --ground is the front car's tyre line; hero.js puts the other cars on an
+   ellipse (the orbit) that rises from it, and the podium rings are centred just above it. */
+.podium-stage {
+  position: relative;
+  height: clamp(290px, 46vh, 500px);
+  min-height: 300px;
+  margin-top: 8px;
+  outline: none;
+  touch-action: pan-y;
+  --ground: 96%;
+}
+.podium-stage:focus-visible { box-shadow: 0 0 0 2px var(--accent-glow); border-radius: 18px; }
+
+.podium-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  top: var(--ground);
+  width: min(64%, 640px);
+  transform: translateY(-62%);
+  pointer-events: none;
+}
+.podium-shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 30%;
+  height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 70%);
+}
+.podium-rings { display: block; width: 100%; height: auto; overflow: visible; }
+.podium-rings .ring,
+.podium-rings .ring-base { fill: none; stroke: var(--accent-glow); transform-box: fill-box; transform-origin: center; }
+.podium-rings .ring-base { stroke-opacity: 0.25; stroke-width: 1; stroke-dasharray: 3 7; }
+.podium-rings .ring { stroke-width: 1.4; opacity: 0; animation: podium-ring 3.6s ease-out infinite; }
+.podium-rings .ring-2 { animation-delay: 1.2s; }
+.podium-rings .ring-3 { animation-delay: 2.4s; }
+@keyframes podium-ring {
+  0% { opacity: 0; transform: scale(0.55); }
+  25% { opacity: 0.35; }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+/* One brighter ring each time a car lands in front (hero.js adds .is-landed) */
+.podium-rings .ring-land { fill: none; stroke: var(--text-main); stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.podium-stage.is-landed .ring-land { animation: podium-land 0.9s var(--podium-ease); }
+@keyframes podium-land {
+  0% { opacity: 0.6; transform: scale(0.72); }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+
+/* Cars: hero.js sets transform, z-index and --car-o/-b/-s (opacity, brightness, saturation)
+   from the car's place on the orbit. The transform origin is the tyre line, so a car shrinks
+   towards the floor it stands on. */
+.podium-cars { position: absolute; inset: 0; }
+.podium-car {
+  position: absolute;
+  left: 50%;
+  top: var(--ground);
+  width: min(50%, 540px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  opacity: var(--car-o, 1);
+  filter: brightness(var(--car-b, 1)) saturate(var(--car-s, 1));
+  transition: opacity 0.3s ease, filter 0.3s ease;
+  will-change: transform;
+}
+.podium-stage.is-turning .podium-car { transition: none; }
+.podium-car.is-active { cursor: default; }
+.podium-car:focus-visible { outline: 2px solid var(--accent-glow); outline-offset: 6px; border-radius: 12px; }
+
+.car-inner {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  transition: transform 0.35s var(--podium-ease);
+}
+/* Photos are cropped to the car, so bottom-aligned they all stand on the box's bottom edge. */
+.car-silhouette,
+.car-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.car-photo { opacity: 0; transition: opacity 0.4s ease; }
+.car-inner.has-photo .car-photo { opacity: 1; }
+.car-inner.has-photo .car-silhouette { opacity: 0; }
+.car-drl { filter: none; }
+
+/* Contact shadow on the floor; it stays put while the car floats above it. */
+.car-shadow {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -5%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+/* Studio light sweep over the front car (hero.js adds .is-idle when it lands): a soft band,
+   masked by the car photo, crosses the body on landing and then every 7 s. Only the soft band
+   moves; the car stands still (a slow float made the sharp photo flicker pixel by pixel). */
+.car-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-mask: var(--car-mask) 50% 100% / contain no-repeat;
+  mask: var(--car-mask) 50% 100% / contain no-repeat;
+}
+.car-inner.has-photo .car-sheen { opacity: 1; }
+.car-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translate3d(-110%, 0, 0);
+}
+.podium-car.is-idle .car-sheen::before { animation: car-sheen 7s infinite; }
+@keyframes car-sheen {
+  0% { transform: translate3d(-110%, 0, 0); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  24% { transform: translate3d(260%, 0, 0); }
+  100% { transform: translate3d(260%, 0, 0); }
+}
+.podium-stage:not(.is-turning) .podium-car:not(.is-active):hover,
+.podium-stage:not(.is-turning) .podium-car:not(.is-active):focus-visible { opacity: 1; filter: brightness(0.85) saturate(0.9); }
+.podium-stage:not(.is-turning) .podium-car:not(.is-active):hover .car-inner,
+.podium-stage:not(.is-turning) .podium-car:not(.is-active):focus-visible .car-inner { transform: translate3d(0, -5%, 0); }
+
+/* Intro, about one second. The light, floor and headline come on with the first paint; the
+   cars wait (.is-intro-wait) until hero.js spins them in (.is-intro). Nothing else waits. */
+.hero-showcase.is-intro-wait .podium-cars { opacity: 0; }
+.hero-showcase.is-intro .podium-cars { transform-origin: 50% var(--ground); animation: hero-cars-in 0.9s var(--podium-ease) both; }
+@keyframes hero-cars-in { from { opacity: 0; scale: 0.94; } 50% { opacity: 1; } }
+.hero-light { animation: hero-light-on 0.9s var(--podium-ease) both; }
+@keyframes hero-light-on { from { opacity: 0; scale: 0.7; } }
+.hero-grid { animation: hero-fade-in 1s ease-out 0.1s both; }
+@keyframes hero-fade-in { from { opacity: 0; } }
+.podium-floor { animation: hero-floor-in 0.8s var(--podium-ease) 0.15s both; }
+@keyframes hero-floor-in { from { opacity: 0; scale: 0.8; } }
+.hero-top > div > * { animation: hero-fade-up 0.5s var(--podium-ease) both; }
+.hero-top > div > :nth-child(2) { animation-delay: 60ms; }
+.hero-top > div > :nth-child(3) { animation-delay: 120ms; }
+
+/* Body type pills */
+.segment-pills { position: relative; z-index: 50; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 34px; }
+.segment-pill {
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.segment-pill:hover { border-color: var(--text-main); }
+.segment-pill[aria-pressed="true"] { border-color: var(--text-main); background: var(--text-main); color: var(--bg-primary); }
+
+/* Brand showcase */
+.hero-brands { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--glass-border); }
+.hero-brands-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.hero-brands-head h2 { margin: 0; font-size: 24px; }
+#hero-brand-search {
+  min-width: 220px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-main);
+  font-size: 14px;
+}
+#hero-brand-search::placeholder { color: var(--text-muted); }
+.hero-brand-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  animation: hero-fade-up 0.45s var(--podium-ease) both;
+  animation-delay: calc(var(--i, 0) * 22ms);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.hero-brand:hover { border-color: var(--text-main); }
+.hero-brand[aria-pressed="true"] { border-color: var(--text-main); box-shadow: inset 0 -2px 0 var(--text-main); }
+.hero-brand img { width: 22px; height: 22px; object-fit: contain; filter: invert(1) brightness(0.92); }
+.hero-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  font-size: 9px;
+  font-weight: 700;
+}
+@keyframes hero-fade-up { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+.hero-empty { color: var(--text-muted); margin: 0; }
+
+.hero-brand-panel {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  animation: hero-fade-up 0.4s var(--podium-ease) both;
+}
+.hero-panel-head { display: flex; justify-content: space-between; align-items: center; }
+.hero-panel-head h3 { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: 22px; font-weight: 600; }
+.hero-panel-close { background: none; border: 0; color: var(--text-muted); font-size: 24px; line-height: 1; cursor: pointer; }
+.hero-panel-close:hover { color: var(--text-main); }
+.hero-panel-note { margin: 4px 0 12px; font-size: 13px; color: var(--text-muted); }
+.hero-models { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.hero-model {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 0 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-model:hover { border-color: var(--text-main); }
+.hero-model img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin-bottom: 6px; }
+.hero-model strong { padding: 0 10px; font-size: 14px; }
+.hero-model:not(:has(img)) strong { padding-top: 10px; }
+.hero-model span { padding: 0 10px; font-size: 12px; color: var(--text-muted); font-family: var(--font-mono, monospace); }
+.hero-panel-all { margin-top: 12px; background: none; border: 0; padding: 0; color: var(--text-main); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Mobile: one focused car, neighbours peek in from the sides (ORBIT.narrow in hero.js) */
+@media (max-width: 767px) {
+  .hero-showcase h1 { font-size: 24px; }
+  .podium-stage { height: 270px; min-height: 0; --ground: 84%; }
+  .podium-car { width: 82%; }
+  .podium-floor { width: 92%; }
+  #hero-brand-search { min-width: 0; width: 100%; }
+  .hero-brand-list { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+
+/* Reduced motion: the final scene at once (hero.js also skips the intro and the turns). */
+@media (prefers-reduced-motion: reduce) {
+  .podium-car,
+  .car-inner,
+  .hero-brand,
+  .hero-brand-panel,
+  .car-photo,
+  .car-silhouette,
+  .podium-cars,
+  .hero-light,
+  .hero-grid,
+  .podium-floor,
+  .hero-top > div > * { transition: none; animation: none; }
+  .podium-rings .ring { animation: none; opacity: 0.25; }
+  .podium-rings .ring-land { animation: none; }
+  .car-sheen::before { animation: none; }
+}

@@ -14,7 +14,7 @@
       <p class="eyebrow">Open Agentic Web · Public Verification Utility</p>
       <h1>CarProof NHTSA Audit Node</h1>
       <p>
-        Stateless, zero-backend verification node exposing live NHTSA vPIC decoding, Safety Recalls, Consumer Complaints, and deterministic <code>ClaimDiffEngine</code> checks to any peer agentic website over <code>links.json</code> + <code>bridge/action-bridge.html</code>.
+        Stateless, zero-backend verification node exposing live NHTSA vPIC decoding, model-year Safety Recalls, Consumer Complaints, 5-Star Ratings, EPA fuel economy, and deterministic <code>ClaimDiffEngine</code> checks to any peer agentic website over <code>links.json</code> + <code>bridge/action-bridge.html</code>.
       </p>
       <p class="meta-line">
         <strong>Network URL:</strong> <code id="node-network-url">./carproof_audit_node</code> ·
@@ -27,7 +27,7 @@
       <h2 id="tester-heading">Direct NHTSA VIN Tester (No API Key Needed)</h2>
       <form id="audit-form" class="vin-form">
         <label for="vin-input" class="sr-only">17-character VIN</label>
-        <input id="vin-input" type="text" placeholder="Enter 17-char VIN (e.g. WA1FVAF13MD011794)" value="WA1FVAF13MD011794" />
+        <input id="vin-input" type="text" placeholder="Enter a 17-character VIN" autocomplete="off" />
         <button type="submit">Audit VIN Live</button>
       </form>
       <pre id="audit-output" class="json-out">Submit a VIN above to inspect the live NHTSA JSON receipt.</pre>

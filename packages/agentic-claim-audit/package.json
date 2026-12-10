@@ -3,13 +3,14 @@
   "version": "0.2.0",
   "license": "MIT",
   "type": "module",
-  "description": "Zero-dependency deterministic claim-diffing, NHTSA VIN/recall/complaint telemetry, runtime peer resolver, and ProvenanceGuard for Open Agentic Web apps.",
+  "description": "Zero-dependency model-year vehicle research (NHTSA recalls, complaints, 5-star ratings, EPA MPG), VIN ClaimDiff, runtime peer resolver, and ProvenanceGuard for Open Agentic Web apps.",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
     "./claim-diff": "./src/claim-diff.js",
     "./dynamic-peer-resolver": "./src/dynamic-peer-resolver.js",
     "./nhtsa-auditor": "./src/nhtsa-auditor.js",
-    "./provenance-guard": "./src/provenance-guard.js"
+    "./provenance-guard": "./src/provenance-guard.js",
+    "./vehicle-research": "./src/vehicle-research.js"
   }
 }

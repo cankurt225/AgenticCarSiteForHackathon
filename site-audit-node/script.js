@@ -34,18 +34,18 @@ export class AuditNodePage {
   }
 
   async auditVinLive(params = {}) {
-    return NhtsaAuditor.auditVinLive(params, []);
+    return NhtsaAuditor.auditVinLive(params);
   }
 
   async batchAuditVins(params = {}) {
-    return NhtsaAuditor.batchAuditVins(params.items || [], []);
+    return NhtsaAuditor.batchAuditVins(params.items || []);
   }
 
   async handleSubmit() {
     const vinInput = this.el("vin-input");
     const out = this.el("audit-output");
     if (!vinInput || !out) return;
-    out.textContent = "Querying live NHTSA vPIC, Recalls, and Complaints...";
+    out.textContent = "Querying NHTSA vPIC, Recalls, Complaints, 5-Star Ratings and EPA FuelEconomy.gov...";
     const result = await this.auditVinLive({ vin: vinInput.value });
     this.latestAudit = result;
     out.textContent = JSON.stringify(result, null, 2);

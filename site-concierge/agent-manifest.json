@@ -1,23 +1,25 @@
 {
-  "brand": "CarProof Buyer Concierge",
+  "brand": "CarProof Research",
   "networks": [
     {
       "name": "carproof_concierge",
       "front_man": "concierge_assistant",
       "hocon": "./carproof_concierge.network.json",
-      "description": "Search showcase listings, shortlist vehicles, and verify VINs cross-origin through the CarProof NHTSA Audit Node.",
+      "description": "Research any car, SUV or truck by brand, model and year: NHTSA recalls, owner complaints, crash-test ratings and EPA fuel economy. Compare model years, and ask the CarProof NHTSA Audit Node to decode a VIN and check a seller's claims.",
       "tags": [
         "agentified-website",
-        "automotive-concierge",
+        "vehicle-research",
+        "nhtsa-telemetry",
         "cross-origin-nanda",
         "claim-verification"
       ],
       "sample_queries": [
-        "Find AWD SUVs under $22,000 in the showcase and verify their VINs with the audit node.",
-        "Ask the audit node to check VIN 2HKRW1H50JH000001 claimed as a 2018 Honda CR-V AWD Touring.",
-        "Compare the 2019 Mazda CX-5 and 2018 Toyota RAV4 via the audit node and shortlist the cleaner one.",
+        "Research the 2019 Mazda CX-5: recalls, common problems, crash ratings and MPG.",
+        "Compare the 2020 Toyota RAV4 and the 2020 Honda CR-V and add the one with fewer recalls to my compare list.",
+        "Which Subaru models does NHTSA list for 2018?",
+        "A seller says their car is an AWD Touring with no recalls. Can the audit node check the VIN I paste?",
         "Inspect the external agentic manifest at http://localhost:8081/carproof_audit_node.",
-        "Book a test drive for the 2019 Mazda CX-5 and pull a private Carfax accident report."
+        "Find me a 2022 Kia Telluride for sale under $35,000 and book a test drive."
       ]
     }
   ],
@@ -42,7 +44,7 @@
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#0f4c5c"
+    "primary": "#d95d39"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
@@ -75,12 +77,15 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_showcase_state",
-      "search_listings",
-      "manage_shortlist",
-      "inspect_peer_agent",
-      "get_cached_audit"
+      "get_site_state",
+      "list_models",
+      "search_models",
+      "research_model",
+      "get_model_photos",
+      "open_model_page",
+      "compare_models",
+      "manage_compare",
+      "inspect_peer_agent"
     ]
   }
 }
-

@@ -1,13 +1,26 @@
 /**
- * Pure NHTSA (vPIC, Recalls, Complaints, 5-Star SafetyRatings) + EPA FuelEconomy.gov
- * live client and listing filter. Zero DOM access.
+ * VIN audit: decode one VIN with NHTSA vPIC, research its model year with
+ * VehicleResearch (recalls, complaints, 5-star ratings, EPA MPG), pick the safety and
+ * fuel variants that fit the decoded drivetrain and engine, and run deterministic
+ * ClaimDiff against any claims a seller made. Zero DOM access.
+ *
+ * Note: recall and complaint counts are for the whole model year, not for this VIN.
  */
 
 import { ClaimDiffEngine } from "./claim-diff.js";
+import { VehicleResearch } from "./vehicle-research.js";
 
-const asArray = (val) => (Array.isArray(val) ? val : val ? [val] : []);
+const EPA_DRIVE = {
+  "AWD/4WD": /all-wheel|4-wheel|4wd|awd/i,
+  "FWD/2WD": /front-wheel|2-wheel|2wd|fwd/i,
+  RWD: /rear-wheel|rwd|2-wheel/i,
+};
 
 export class NhtsaAuditor {
+  /**
+   * Filter seller listings (kept from the listings version; the research site passes
+   * an empty list unless listings are added to data/listings.js).
+   */
   static searchListings(listings, criteria = {}, auditCache = null) {
     const maxPrice = criteria.maxPrice ? Number(criteria.maxPrice) : null;
     const maxMileage = criteria.maxMileage ? Number(criteria.maxMileage) : null;
@@ -80,156 +93,61 @@ export class NhtsaAuditor {
     };
   }
 
-  /**
-   * Fetch NHTSA 5-Star NCAP crash-test ratings for decoded Year/Make/Model.
-   */
-  static async fetchSafetyRatings(decoded, onTrace = null, fetchImpl = fetch) {
-    const listUrl = `https://api.nhtsa.gov/SafetyRatings/modelyear/${encodeURIComponent(decoded.year)}/make/${encodeURIComponent(decoded.make)}/model/${encodeURIComponent(decoded.model)}?format=json`;
-    onTrace?.("NHTSA SafetyRatings", listUrl, `Querying 5-star ratings for ${decoded.year} ${decoded.make} ${decoded.model}`);
-    try {
-      const listResp = await fetchImpl(listUrl);
-      if (!listResp.ok) return null;
-      const listJson = await listResp.json();
-      const variants = asArray(listJson?.Results);
-      if (!variants.length) return null;
+  /** Safety variant whose description matches the decoded drivetrain, else the first. */
+  static pickSafety(variants, drivetrain) {
+    if (!variants?.length) return null;
+    const norm = ClaimDiffEngine.normalizeDrivetrain(drivetrain);
+    const re =
+      norm === "AWD/4WD" ? /\b(AWD|4WD|4x4)\b/i : norm === "FWD/2WD" ? /\b(FWD|2WD|4x2)\b/i : norm === "RWD" ? /\bRWD\b/i : null;
+    return (re && variants.find((v) => re.test(v.description))) || variants[0];
+  }
 
-      const normDrive = ClaimDiffEngine.normalizeDrivetrain(decoded.drivetrain);
-      const match =
-        variants.find((v) => {
-          const desc = String(v.VehicleDescription || "");
-          if (normDrive === "AWD/4WD") return /\b(AWD|4WD|4x4)\b/i.test(desc);
-          if (normDrive === "FWD/2WD") return /\b(FWD|2WD|4x2)\b/i.test(desc);
-          if (normDrive === "RWD") return /\b(RWD)\b/i.test(desc);
-          return false;
-        }) || variants[0];
-
-      const detailUrl = `https://api.nhtsa.gov/SafetyRatings/VehicleId/${encodeURIComponent(match.VehicleId)}?format=json`;
-      const detailResp = await fetchImpl(detailUrl);
-      if (!detailResp.ok) return null;
-      const detailJson = await detailResp.json();
-      const row = detailJson?.Results?.[0];
-      if (!row) return null;
-
-      return {
-        vehicleId: match.VehicleId,
-        description: row.VehicleDescription || match.VehicleDescription || "",
-        overallRating: row.OverallRating || "Not Rated",
-        frontCrashRating: row.OverallFrontCrashRating || "Not Rated",
-        sideCrashRating: row.OverallSideCrashRating || "Not Rated",
-        rolloverRating: row.RolloverRating || "Not Rated",
-        electronicStabilityControl: row.NHTSAElectronicStabilityControl || "",
-        forwardCollisionWarning: row.NHTSAForwardCollisionWarning || "",
-        laneDepartureWarning: row.NHTSALaneDepartureWarning || "",
-        sourceUrl: detailUrl,
-      };
-    } catch {
-      return null;
-    }
+  /** EPA variant matching the decoded drivetrain and engine size, else the closest. */
+  static pickFuel(variants, decoded) {
+    if (!variants?.length) return null;
+    const driveRe = EPA_DRIVE[ClaimDiffEngine.normalizeDrivetrain(decoded.drivetrain)] || null;
+    const byDrive = driveRe ? variants.filter((v) => driveRe.test(v.drive)) : [];
+    const pool = byDrive.length ? byDrive : variants;
+    const byEngine = decoded.displacementL
+      ? pool.find((v) => v.engineDisplacementL && Math.abs(v.engineDisplacementL - decoded.displacementL) < 0.15)
+      : null;
+    const v = byEngine || pool[0];
+    return {
+      epaVehicleId: v.epaVehicleId,
+      epaModel: v.epaModel,
+      cityMpg: v.cityMpg,
+      highwayMpg: v.highwayMpg,
+      combinedMpg: v.combinedMpg,
+      annualFuelCostUsd: v.annualFuelCostUsd,
+      fuelType: v.fuelType,
+      co2GramsPerMile: v.co2GramsPerMile,
+      sourceUrl: v.sourceUrl,
+    };
   }
 
   /**
-   * Fetch EPA FuelEconomy.gov MPG, annual fuel cost, and CO2 telemetry.
+   * @param {{ vin: string, claimed?: object }} params
+   * @param {{ onTrace?: Function, fetchImpl?: Function }} [opts]
    */
-  static async fetchFuelEconomy(decoded, onTrace = null, fetchImpl = fetch) {
-    const hdr = { Accept: "application/json" };
-    const modelMenuUrl = `https://www.fueleconomy.gov/ws/rest/vehicle/menu/model?year=${encodeURIComponent(decoded.year)}&make=${encodeURIComponent(decoded.make)}`;
-    onTrace?.("FuelEconomy.gov", modelMenuUrl, `Querying EPA MPG & fuel cost for ${decoded.year} ${decoded.make} ${decoded.model}`);
-    try {
-      const menuResp = await fetchImpl(modelMenuUrl, { headers: hdr });
-      if (!menuResp.ok) return null;
-      const menuJson = await menuResp.json();
-      const models = asArray(menuJson?.menuItem);
-      if (!models.length) return null;
-
-      const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const baseModel = decoded.model.toLowerCase();
-      const rawNorm = norm(decoded.model);
-      const makeNorm = norm(decoded.make);
-      const shortNorm = makeNorm && rawNorm.startsWith(makeNorm) ? rawNorm.slice(makeNorm.length) : "";
-      const shortRe = shortNorm ? new RegExp(`^${shortNorm}(?:\\b|\\s|$)`) : null;
-      const candidates = models.filter((m) => {
-        const rawVal = String(m.value || "").toLowerCase().trim();
-        const valNorm = norm(rawVal);
-        return rawVal.includes(baseModel) || (rawNorm && valNorm.includes(rawNorm)) || (shortRe && shortRe.test(rawVal));
-      });
-      if (!candidates.length) return null;
-
-      const normDrive = ClaimDiffEngine.normalizeDrivetrain(decoded.drivetrain);
-      const isHatch = /hatch|liftback|5-door|5 door/i.test(String(decoded.bodyClass || ""));
-      const driveMatch = (val) => {
-        if (normDrive === "AWD/4WD") return /\b(4WD|AWD)\b/i.test(val);
-        if (normDrive === "FWD/2WD" || normDrive === "RWD") return /\b(2WD|FWD|RWD)\b/i.test(val);
-        return false;
-      };
-      const bestModel =
-        (isHatch ? candidates.find((m) => driveMatch(String(m.value || "")) && /5-door|hatch/i.test(String(m.value || ""))) : null) ||
-        candidates.find((m) => driveMatch(String(m.value || ""))) ||
-        candidates[0];
-
-      const optsUrl = `https://www.fueleconomy.gov/ws/rest/vehicle/menu/options?year=${encodeURIComponent(decoded.year)}&make=${encodeURIComponent(decoded.make)}&model=${encodeURIComponent(bestModel.value)}`;
-      const optsResp = await fetchImpl(optsUrl, { headers: hdr });
-      if (!optsResp.ok) return null;
-      const optsJson = await optsResp.json();
-      const options = asArray(optsJson?.menuItem);
-      if (!options.length) return null;
-
-      const bestOption =
-        (decoded.displacementL
-          ? options.find((o) => String(o.text || "").includes(`${decoded.displacementL}`))
-          : null) || options[0];
-
-      const vehUrl = `https://www.fueleconomy.gov/ws/rest/vehicle/${encodeURIComponent(bestOption.value)}`;
-      const vehResp = await fetchImpl(vehUrl, { headers: hdr });
-      if (!vehResp.ok) return null;
-      const veh = await vehResp.json();
-      if (!veh || !veh.id) return null;
-
-      return {
-        epaVehicleId: String(veh.id),
-        epaModel: veh.model || bestModel.value,
-        cityMpg: Number(veh.city08 || 0),
-        highwayMpg: Number(veh.highway08 || 0),
-        combinedMpg: Number(veh.comb08 || 0),
-        annualFuelCostUsd: Number(veh.fuelCost08 || 0),
-        fuelType: veh.fuelType1 || decoded.fuelType || "",
-        co2GramsPerMile: Number(veh.co2TailpipeGpm || 0),
-        sourceUrl: vehUrl,
-      };
-    } catch {
-      return null;
-    }
-  }
-
-  static async auditVinLive(params = {}, listings = [], onTrace = null, fetchImpl = fetch) {
-    const rawVin = params.vin || "";
-    const listing = params.listingId
-      ? listings.find((item) => item.id === params.listingId)
-      : listings.find((item) => item.vin === String(rawVin).trim().toUpperCase());
-
-    const vinToCheck = rawVin || listing?.vin || "";
-    const vinCheck = ClaimDiffEngine.validateVin(vinToCheck);
+  static async auditVinLive(params = {}, opts = {}) {
+    const vinCheck = ClaimDiffEngine.validateVin(params.vin || "");
     if (!vinCheck.valid) {
       return { ok: false, reason: vinCheck.reason, field: "vin" };
     }
-
     const vin = vinCheck.normalized;
-    const claimed = params.claimed || listing?.claimed || {};
+    const claimed = params.claimed || {};
+    const onTrace = opts.onTrace || null;
+    const fetcher = VehicleResearch.timedFetch(opts.fetchImpl);
 
     const vpicUrl = `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(vin)}?format=json`;
     onTrace?.("NHTSA vPIC", vpicUrl, "Fetching factory VIN decode");
-
-    let vpicResp;
-    try {
-      const r = await fetchImpl(vpicUrl);
-      if (!r.ok) {
-        return { ok: false, reason: `NHTSA vPIC returned HTTP ${r.status}.`, field: "vin" };
-      }
-      vpicResp = await r.json();
-    } catch (err) {
-      return { ok: false, reason: `Could not reach NHTSA vPIC: ${err.message}`, field: "vin" };
+    const vpic = await VehicleResearch.getJson(vpicUrl, fetcher);
+    if (!vpic.ok) {
+      const reason = vpic.status ? `NHTSA vPIC returned HTTP ${vpic.status}.` : `Could not reach NHTSA vPIC: ${vpic.error}`;
+      return { ok: false, reason, field: "vin" };
     }
 
-    const vpicRow = vpicResp?.Results?.[0];
+    const vpicRow = vpic.data?.Results?.[0];
     if (!vpicRow || !vpicRow.Make || !vpicRow.Model || !vpicRow.ModelYear) {
       return {
         ok: false,
@@ -239,53 +157,50 @@ export class NhtsaAuditor {
     }
 
     const decoded = ClaimDiffEngine.extractVpicSummary(vpicRow);
-    const recallsUrl = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(decoded.make)}&model=${encodeURIComponent(decoded.model)}&modelYear=${encodeURIComponent(decoded.year)}`;
-    const complaintsUrl = `https://api.nhtsa.gov/complaints/complaintsByVehicle?make=${encodeURIComponent(decoded.make)}&model=${encodeURIComponent(decoded.model)}&modelYear=${encodeURIComponent(decoded.year)}`;
-
-    onTrace?.("NHTSA Recalls", recallsUrl, `Querying recalls for ${decoded.year} ${decoded.make} ${decoded.model}`);
-    onTrace?.("NHTSA Complaints", complaintsUrl, `Querying owner complaints for ${decoded.year} ${decoded.make} ${decoded.model}`);
-
-    const [recallsData, complaintsData, safetyRatings, fuelEconomy] = await Promise.all([
-      fetchImpl(recallsUrl).then((r) => (r.ok ? r.json() : { results: [] })).catch(() => ({ results: [], fetchError: true })),
-      fetchImpl(complaintsUrl).then((r) => (r.ok ? r.json() : { results: [] })).catch(() => ({ results: [], fetchError: true })),
-      NhtsaAuditor.fetchSafetyRatings(decoded, onTrace, fetchImpl),
-      NhtsaAuditor.fetchFuelEconomy(decoded, onTrace, fetchImpl),
-    ]);
-
-    const recallSummary = ClaimDiffEngine.summarizeRecalls(recallsData?.results || []);
-    const complaintSummary = ClaimDiffEngine.aggregateComplaints(complaintsData?.results || []);
-    const claimDiff = ClaimDiffEngine.diffVehicleClaims(claimed, decoded, recallSummary, complaintSummary);
+    const research = await VehicleResearch.researchModel(
+      { make: decoded.make, model: decoded.model, year: decoded.year },
+      { fetchImpl: opts.fetchImpl, onTrace }
+    );
+    const empty = { recalls: ClaimDiffEngine.summarizeRecalls([]), complaints: ClaimDiffEngine.aggregateComplaints([]) };
+    const recallSummary = research.ok ? research.recallSummary : empty.recalls;
+    const complaintSummary = research.ok ? research.complaintSummary : empty.complaints;
+    const safetyRatings = research.ok ? NhtsaAuditor.pickSafety(research.safetyRatings?.variants, decoded.drivetrain) : null;
+    const fuelEconomy = research.ok ? NhtsaAuditor.pickFuel(research.fuelEconomy?.variants, decoded) : null;
+    const claimDiff = ClaimDiffEngine.diffVehicleClaims(
+      claimed,
+      decoded,
+      research.ok && !research.provenance.recallsDegraded ? recallSummary : null,
+      research.ok && !research.provenance.complaintsDegraded ? complaintSummary : null
+    );
 
     return {
       ok: true,
       vin,
-      listingId: listing?.id || null,
-      askingPrice: listing?.askingPrice ?? null,
       decoded,
+      concern: research.ok ? research.concern : null,
       recallSummary,
       complaintSummary,
       safetyRatings,
       fuelEconomy,
+      specs: research.ok ? research.specs || null : null,
       claimDiff,
+      warnings: research.ok ? research.warnings : [`Model-year research failed: ${research.reason}`],
       provenance: {
         auditedAt: new Date().toISOString(),
-        sources: [
-          vpicUrl,
-          recallsUrl,
-          complaintsUrl,
-          safetyRatings?.sourceUrl,
-          fuelEconomy?.sourceUrl,
-        ].filter(Boolean),
-        recallsDegraded: Boolean(recallsData?.fetchError),
-        complaintsDegraded: Boolean(complaintsData?.fetchError),
+        scope: "Recalls and complaints cover the whole model year, not this specific VIN.",
+        sources: [vpicUrl, ...(research.ok ? research.provenance.sources : [])],
+        recallsDegraded: research.ok ? research.provenance.recallsDegraded : true,
+        complaintsDegraded: research.ok ? research.provenance.complaintsDegraded : true,
       },
     };
   }
 
   /**
    * Compactly audit up to 5 VINs in a single call (under 64 KB action cap).
+   * @param {Array<{ vin: string, claimed?: object }>} items
+   * @param {{ onTrace?: Function, fetchImpl?: Function }} [opts]
    */
-  static async batchAuditVins(items, listings = [], onTrace = null, fetchImpl = fetch) {
+  static async batchAuditVins(items, opts = {}) {
     if (!Array.isArray(items) || items.length === 0) {
       return { ok: false, reason: "Provide at least 1 VIN item to audit.", field: "items" };
     }
@@ -295,7 +210,7 @@ export class NhtsaAuditor {
 
     const audits = await Promise.all(
       items.map(async (item) => {
-        const full = await NhtsaAuditor.auditVinLive(item, listings, onTrace, fetchImpl);
+        const full = await NhtsaAuditor.auditVinLive(item, opts);
         if (!full.ok) {
           return { ok: false, vin: item.vin || "", reason: full.reason };
         }
@@ -311,6 +226,7 @@ export class NhtsaAuditor {
             displacementL: full.decoded.displacementL,
             fuelType: full.decoded.fuelType,
           },
+          concernLevel: full.concern?.level || null,
           recallSummary: {
             totalRecalls: full.recallSummary.totalRecalls,
             otaCount: full.recallSummary.otaCount,
@@ -355,6 +271,7 @@ export class NhtsaAuditor {
     return {
       ok: true,
       count: audits.length,
+      scope: "Recalls and complaints cover each whole model year, not the specific VIN.",
       audits,
     };
   }

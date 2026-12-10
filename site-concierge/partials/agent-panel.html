@@ -1,0 +1,103 @@
+<!--
+  AI Agent Command panel, taken off the pages for now.
+  To bring it back: paste the block for the page right after the closing </div> of .shell-main
+  (inside <div class="shell">), and the chip below into .topbar-inner after the nav.
+  <a class="agent-chip" href="#agent-panel"><span class="agent-dot" aria-hidden="true"></span>Agent</a>
+  Styles (.agent-panel, .agent-card, #agent-app …) are still in styles.css. site.js boots the assistant only when #agent-app exists.
+-->
+<!-- From index.html -->
+    <aside id="agent-panel" class="agent-panel" aria-label="AI agent command">
+      <section id="assistant" class="agent-command" aria-labelledby="assistant-heading">
+        <div class="agent-head">
+          <span class="agent-dot" aria-hidden="true"></span>
+          <p class="agent-kicker">AI Agent Command</p>
+        </div>
+        <h2 id="assistant-heading">Ask the research agent</h2>
+        <p class="agent-intro">
+          Recalls, common problems, crash-test ratings, specifications, fuel costs or a comparison for any model year.
+          With a VIN, the agent asks the CarProof NHTSA Audit Node to decode it and check a seller's claims, after you agree.
+        </p>
+        <p id="assistant-status" class="agent-status" role="status">
+          Connecting the assistant… If this message stays, the assistant could not load. The research tools still work.
+        </p>
+        <p id="provenance-status" class="provenance-banner" role="status">
+          ProvenanceGuard: Ready — checks the assistant's recall IDs, VINs and concern levels against the data it actually received.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <p class="assistant-note">
+          Messages and tool results go straight from your browser to the AI provider you set up. Requests to the partner site wait for your approval and show only their first 140 characters.
+        </p>
+      </section>
+      <section id="peer-panel" class="agent-card" aria-labelledby="peer-panel-heading">
+        <h2 id="peer-panel-heading">Partner &amp; peer sites</h2>
+        <p class="muted">
+          Partner Audit Node: <a id="audit-node-link" href="http://localhost:8081/" target="_blank" rel="noopener">http://localhost:8081/carproof_audit_node</a>
+        </p>
+        <div id="peer-panel-body"></div>
+      </section>
+      <section class="agent-card" aria-labelledby="history-heading">
+        <div class="panel-head-inline">
+          <h2 id="history-heading">Assistant history</h2>
+          <button id="history-clear" type="button" class="btn-link">Clear</button>
+        </div>
+        <ul id="history-list" class="trace-log"></ul>
+      </section>
+      <section class="agent-card" aria-labelledby="trace-heading">
+        <details>
+          <summary id="trace-heading">Live data feed</summary>
+          <ul id="trace-log" class="trace-log"></ul>
+        </details>
+      </section>
+    </aside>
+
+<!-- From model.html -->
+    <aside id="agent-panel" class="agent-panel" aria-label="AI agent command">
+      <section id="assistant" class="agent-command" aria-labelledby="assistant-heading">
+        <div class="agent-head">
+          <span class="agent-dot" aria-hidden="true"></span>
+          <p class="agent-kicker">AI Agent Command</p>
+        </div>
+        <h2 id="assistant-heading">Ask the research agent</h2>
+        <p class="agent-intro">
+          Recalls, common problems, crash-test ratings, specifications, fuel costs or a comparison for any model year.
+          With a VIN, the agent asks the CarProof NHTSA Audit Node to decode it and check a seller's claims, after you agree.
+        </p>
+        <p id="assistant-status" class="agent-status" role="status">
+          Connecting the assistant… If this message stays, the assistant could not load. The research tools still work.
+        </p>
+        <p id="provenance-status" class="provenance-banner" role="status">
+          ProvenanceGuard: Ready — checks the assistant's recall IDs, VINs and concern levels against the data it actually received.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <p class="assistant-note">
+          Messages and tool results go straight from your browser to the AI provider you set up. Requests to the partner site wait for your approval and show only their first 140 characters.
+        </p>
+      </section>
+      <section class="agent-card" aria-labelledby="history-heading">
+        <div class="panel-head-inline">
+          <h2 id="history-heading">Assistant history</h2>
+          <button id="history-clear" type="button" class="btn-link">Clear</button>
+        </div>
+        <ul id="history-list" class="trace-log"></ul>
+      </section>
+      <section class="agent-card" aria-labelledby="trace-heading">
+        <details>
+          <summary id="trace-heading">Live data feed</summary>
+          <ul id="trace-log" class="trace-log"></ul>
+        </details>
+      </section>
+    </aside>

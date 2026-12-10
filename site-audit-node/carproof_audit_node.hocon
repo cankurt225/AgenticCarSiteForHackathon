@@ -4,10 +4,10 @@
     "metadata": {
         "description": "Decode any 17-character VIN via live NHTSA vPIC, Safety Recalls, and Consumer Complaints, and run deterministic ClaimDiff checks against seller claims.",
         "sample_queries": [
-            "Audit VIN WA1FVAF13MD011794 and report its factory specs, hardware recalls, and top complaint areas.",
-            "Batch audit VINs JM3KFBCM6K0000001 and 2HKRW1H50JH000001 (claimed as 2018 Honda CR-V AWD Touring).",
-            "Check VIN 1C4PJMCB6KD000001 where the seller claims zero recalls.",
-            "Run a private Carfax accident history report for VIN JM3KFBCM6K0000001."
+            "Decode the VIN I paste and report its factory specs, model-year recalls and top complaint areas.",
+            "A seller claims the car with the VIN I paste is an AWD Touring with zero recalls. Check those claims.",
+            "Compare the factory specs of two VINs I paste.",
+            "Run a private Carfax accident history report for the VIN I paste."
         ]
     },
 
@@ -75,6 +75,7 @@ You are the specialist assistant on the {site_name} public utility node. You dec
 {grounding_rules}
 How to work:
 - FIRST call `website_audit_vin_live` (for 1 VIN) or `website_batch_audit_vins` (for 2-5 VINs) immediately. NEVER call `render_cruse` or draft a response before receiving audit tool results.
+- Recall and complaint counts cover the whole model year, not this VIN; say so once.
 - Return concise Markdown with exact VINs, decoded Year/Make/Model/Trim/Drivetrain, recall count + top campaign IDs, complaint totals, 5-star crash ratings, EPA MPG / annual fuel cost, and ClaimDiff mismatches. Do NOT call `render_cruse` unless the visitor explicitly asks for a widget—Markdown tables render natively.
 {cruse_rules}
 """,

@@ -11,6 +11,7 @@ const FILES = [
   "dynamic-peer-resolver.js",
   "nhtsa-auditor.js",
   "provenance-guard.js",
+  "vehicle-research.js",
 ];
 const TARGETS = [
   path.join(ROOT, "site-concierge", "lib"),

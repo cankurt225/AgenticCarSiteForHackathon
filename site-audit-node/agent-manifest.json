@@ -5,7 +5,7 @@
       "name": "carproof_audit_node",
       "front_man": "vin_audit_specialist",
       "hocon": "./carproof_audit_node.network.json",
-      "description": "Public Open Agentic Web utility for live NHTSA VIN decoding, safety recalls, complaint telemetry, and deterministic ClaimDiff verification.",
+      "description": "Decode any 17-character VIN via live NHTSA vPIC, Safety Recalls, and Consumer Complaints, and run deterministic ClaimDiff checks against seller claims.",
       "tags": [
         "agentified-website",
         "nhtsa-telemetry",
@@ -13,10 +13,10 @@
         "public-utility"
       ],
       "sample_queries": [
-        "Audit VIN WA1FVAF13MD011794 and report its factory specs, hardware recalls, and top complaint areas.",
-        "Batch audit VINs JM3KFBCM6K0000001 and 2HKRW1H50JH000001 (claimed as 2018 Honda CR-V AWD Touring).",
-        "Check VIN 1C4PJMCB6KD000001 where the seller claims zero recalls.",
-        "Run a private Carfax accident history report for VIN JM3KFBCM6K0000001."
+        "Decode the VIN I paste and report its factory specs, model-year recalls and top complaint areas.",
+        "A seller claims the car with the VIN I paste is an AWD Touring with zero recalls. Check those claims.",
+        "Compare the factory specs of two VINs I paste.",
+        "Run a private Carfax accident history report for the VIN I paste."
       ]
     }
   ],
@@ -77,4 +77,3 @@
     ]
   }
 }
-

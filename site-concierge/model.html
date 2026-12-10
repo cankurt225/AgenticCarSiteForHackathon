@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Model — CarProof Research</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./model.css" />
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+  <script type="module" src="./model-page.js"></script>
+</head>
+<body class="model-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="model-back" href="./index.html#all-models">← All models</a>
+      <a class="brandmark" href="./index.html">CarProof <span>Research</span></a>
+      <nav class="site-nav" aria-label="Site sections">
+        <a href="./index.html#research">Research</a>
+        <a href="./index.html#all-models">All models</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 1. Model identity strip (sticky, condenses on scroll) -->
+  <div id="model-hero" class="mp-identity" aria-label="Model">
+    <div class="container mp-id-row">
+      <div id="mp-thumb" class="mp-thumb" aria-hidden="true"></div>
+      <div class="mp-id-text">
+        <p id="model-make" class="mp-make"></p>
+        <h1 id="model-title">Loading model…</h1>
+        <p id="model-meta" class="mp-meta"></p>
+      </div>
+      <div class="mp-years-wrap">
+        <p class="mp-years-label" id="mp-years-label">Model year <span class="mp-years-hint">· bar = complaints vs. this model's other years</span></p>
+        <div id="model-years" class="mp-years" role="group" aria-labelledby="mp-years-label"></div>
+        <label class="mp-year-compact">
+          <span class="sr-only">Model year</span>
+          <select id="model-year" disabled></select>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div id="mp-sentinel" aria-hidden="true"></div>
+
+  <div class="container mp-layout">
+    <main class="mp-main" id="mp-main">
+      <p id="model-feedback" class="mp-feedback" role="status"></p>
+
+      <!-- 2. Research Brief -->
+      <section id="brief" class="mp-brief" aria-labelledby="brief-label" data-voice="rules" hidden>
+        <div class="mp-brief-head">
+          <h2 id="brief-label" class="mp-eyebrow">Research Brief</h2>
+          <span id="brief-voice" class="mp-voice-tag">Data summary</span>
+        </div>
+        <p id="brief-meta" class="mp-brief-meta"></p>
+        <p id="brief-headline" class="mp-brief-headline"></p>
+        <ol id="brief-findings" class="mp-findings"></ol>
+        <ul id="brief-coverage" class="mp-coverage" aria-label="Data coverage"></ul>
+      </section>
+
+      <!-- 3. What to check -->
+      <section id="check" class="mp-section" aria-labelledby="check-title" hidden>
+        <header class="mp-section-head">
+          <p class="mp-eyebrow">What to check</p>
+          <h2 id="check-title">Before you buy this model year</h2>
+          <button id="check-copy" type="button" class="btn-secondary mp-head-action">Copy checklist</button>
+        </header>
+        <div id="check-list" class="mp-checklist"></div>
+      </section>
+
+      <!-- 4. Known issues by system -->
+      <section id="issues" class="mp-section" aria-labelledby="issues-title" hidden>
+        <header class="mp-section-head">
+          <p class="mp-eyebrow">Known issues by system</p>
+          <h2 id="issues-title">Where owners report problems</h2>
+        </header>
+        <div id="issues-grid" class="mp-issues"></div>
+        <button id="issues-more" type="button" class="mp-more" hidden></button>
+      </section>
+
+      <!-- 5. Comparison -->
+      <section id="compare" class="mp-section" aria-labelledby="compare-title" hidden>
+        <header class="mp-section-head">
+          <p class="mp-eyebrow">Comparison</p>
+          <h2 id="compare-title">Against other years and related models</h2>
+          <button id="compare-add" type="button" class="btn-secondary mp-head-action">Add to compare</button>
+        </header>
+        <div id="compare-years" class="mp-yearchart"></div>
+        <div id="compare-related" class="mp-related"></div>
+        <p class="mp-footnote">Counts aren't adjusted for how many were sold.</p>
+      </section>
+
+      <!-- 6. Model profile -->
+      <section id="profile" class="mp-section" aria-labelledby="profile-title" hidden>
+        <header class="mp-section-head">
+          <p class="mp-eyebrow">Model profile</p>
+          <h2 id="profile-title">The car</h2>
+        </header>
+        <div id="gallery-thumbs" class="mp-strip" aria-label="Photos"></div>
+        <figure id="gallery-main" class="mp-photo" hidden>
+          <div id="gallery-main-frame" class="mp-photo-frame"></div>
+          <figcaption id="gallery-main-caption" class="mp-photo-credit"></figcaption>
+        </figure>
+        <p id="gallery-status" class="mp-footnote" role="status"></p>
+        <div id="profile-text" class="mp-profile-text"></div>
+        <div id="profile-data"></div>
+      </section>
+
+      <!-- 7. Evidence and sources -->
+      <section id="evidence" class="mp-section" aria-labelledby="evidence-title" hidden>
+        <header class="mp-section-head">
+          <p class="mp-eyebrow">Evidence and sources</p>
+          <h2 id="evidence-title">The records behind every number</h2>
+        </header>
+        <div class="mp-tabs" role="tablist" aria-label="Record type">
+          <button id="tab-complaints" role="tab" type="button" aria-selected="true" aria-controls="evidence-list">Complaints</button>
+          <button id="tab-recalls" role="tab" type="button" aria-selected="false" aria-controls="evidence-list">Recalls</button>
+        </div>
+        <div class="mp-filters">
+          <label>System <select id="ev-system"></select></label>
+          <label id="ev-year-wrap">Filed <select id="ev-year"></select></label>
+          <label class="mp-check-inline" id="ev-serious-wrap"><input id="ev-serious" type="checkbox" /> Serious incidents only</label>
+          <span id="ev-count" class="mp-ev-count" role="status"></span>
+        </div>
+        <ol id="evidence-list" class="mp-records" role="tabpanel"></ol>
+        <button id="ev-more" type="button" class="mp-more" hidden></button>
+        <div id="evidence-method" class="mp-method"></div>
+      </section>
+    </main>
+
+    <!-- Persistent rail (desktop) -->
+    <aside class="mp-rail" aria-label="Page tools">
+      <nav class="mp-index" aria-label="On this page">
+        <p class="mp-eyebrow">On this page</p>
+        <ol id="mp-index"></ol>
+      </nav>
+      <div class="mp-rail-actions">
+        <button id="rail-compare" type="button" class="btn-primary">Add to compare</button>
+        <button id="rail-copy" type="button" class="btn-secondary">Copy checklist</button>
+        <p id="rail-feedback" class="mp-rail-feedback" role="status"></p>
+      </div>
+      <form id="vin-form" class="mp-vin" novalidate>
+        <label for="vin-input" class="mp-eyebrow">VIN lookup</label>
+        <p class="mp-rail-note">Open recalls for one car, on NHTSA.</p>
+        <input id="vin-input" maxlength="17" autocomplete="off" spellcheck="false" placeholder="17-character VIN" />
+        <button type="submit" class="btn-dark">Check recalls</button>
+        <p id="vin-feedback" class="mp-rail-feedback" role="status"></p>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Mobile action bar -->
+  <nav class="mp-mobilebar" aria-label="Actions">
+    <button id="bar-compare" type="button">Compare</button>
+    <a href="#check" id="bar-check">Checklist</a>
+  </nav>
+
+  <footer class="site-footer container">
+    <p>
+      Data: <a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA</a> and
+      <a href="https://www.fueleconomy.gov/feg/ws/" target="_blank" rel="noopener">EPA FuelEconomy.gov</a>, U.S. model years.
+      Recall and complaint counts cover a whole model year, not one specific car.
+    </p>
+    <p>
+      Brand names and logos are trademarks of their respective owners and are used only to identify vehicles.
+      CarProof Research is not affiliated with or endorsed by any manufacturer.
+    </p>
+    <p>
+      Open source, MIT / Apache-2.0, for the Cognizant Open Agentic Web Challenge ·
+      <a href="./agent-manifest.json">agent-manifest.json</a> ·
+      <a href="./links.json">links.json</a>
+    </p>
+  </footer>
+</body>
+</html>

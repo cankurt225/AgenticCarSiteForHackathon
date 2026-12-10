@@ -38,7 +38,7 @@ class BridgeActions {
           claimed: CLAIMED_SCHEMA,
         },
       },
-      execute: (args) => NhtsaAuditor.auditVinLive(args, []),
+      execute: (args) => NhtsaAuditor.auditVinLive(args),
     });
 
     actions.register({
@@ -69,7 +69,7 @@ class BridgeActions {
           },
         },
       },
-      execute: (args) => NhtsaAuditor.batchAuditVins(args.items || [], []),
+      execute: (args) => NhtsaAuditor.batchAuditVins(args.items || []),
     });
   }
 }

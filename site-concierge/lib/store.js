@@ -1,9 +1,9 @@
 /**
- * Offline-first localStorage persistence for CarProof Concierge.
+ * Offline-first localStorage persistence for CarProof Research.
  * Safely no-ops under Node tests where globalThis.localStorage is undefined.
  */
 
-const STORAGE_KEY = "carproof.concierge.state.v1";
+const STORAGE_KEY = "carproof.research.state.v1";
 
 export class OfflineStore {
   static load() {

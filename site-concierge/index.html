@@ -3,166 +3,202 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CarProof Buyer Concierge — Cross-Origin Open Agentic Web Auditor</title>
+  <title>CarProof Research — Vehicle model research with an agentic assistant</title>
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./hero.css" />
+  <!-- Hero first: the front car photo and the hero module load before the research app. -->
+  <link rel="preload" as="image" type="image/webp" href="./assets/suv.webp" fetchpriority="high" />
+  <link rel="modulepreload" href="./hero.js" />
+  <link rel="modulepreload" href="./data/brands.js" />
   <script type="module" src="./script.js"></script>
   <script type="module" src="./site.js"></script>
 </head>
 <body>
-  <header class="hero">
-    <div class="container hero-inner">
-      <div>
-        <p class="eyebrow">Open Agentic Web · Two-Origin Composition · Zero-Backend Browser Execution</p>
-        <h1>CarProof Buyer Concierge</h1>
-        <p class="hero-sub">
-          Browse real-VIN listings, upload a VIN barcode image or paste any 17-character VIN, and watch this concierge delegate live NHTSA verification across origins to the independent CarProof NHTSA Audit Node.
-        </p>
-      </div>
-      <div class="hero-badges">
-        <span class="pill">Cross-Origin Bridge</span>
-        <span class="pill">ProvenanceGuard</span>
-        <span class="pill">Offline localStorage Cache</span>
-      </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brandmark" href="./index.html">CarProof <span>Research</span></a>
+      <nav class="site-nav" aria-label="Site sections">
+        <a id="nav-research" href="#research" aria-current="page">Research</a>
+        <a id="nav-models" href="#all-models">All models</a>
+      </nav>
     </div>
   </header>
-
-  <main class="container">
-    <section class="utility-panel" aria-label="Open VIN, Photo Scan, and Peer Agent Bar">
-      <form id="open-input-form" class="open-bar">
-        <label for="open-input" class="sr-only">Paste a 17-character VIN, raw listing text, or peer agentic website URL</label>
-        <input
-          id="open-input"
-          type="text"
-          placeholder="Paste any 17-char VIN (e.g. WA1FVAF13MD011794), listing text, or peer https:// URL..."
-        />
-        <input id="vin-photo-input" type="file" accept="image/*" hidden />
-        <button id="vin-photo-btn" type="button" class="btn-secondary">Add / Upload Picture</button>
-        <button type="submit" class="btn-primary">Verify / Inspect</button>
-      </form>
-      <div class="demo-chips" role="group" aria-label="One-click judge scenarios">
-        <span class="chips-label">1-Click Live Scenarios:</span>
-        <button id="demo-chip-1" type="button" class="chip-btn">Audit AWD SUVs &le; $22k</button>
-        <button id="demo-chip-2" type="button" class="chip-btn">Catch CR-V Trim/Drive Trap</button>
-        <button id="demo-chip-3" type="button" class="chip-btn">Inspect Partner Audit Node</button>
+  <div class="shell">
+    <div class="shell-main">
+    <header id="hero" class="hero hero-showcase" data-segment="suv">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-light"></div>
       </div>
-      <p id="open-input-feedback" class="feedback-line" role="status">
-        Ready. Select a card below, upload a VIN barcode photo, or paste any VIN / peer URL above.
-      </p>
-    </section>
-
-    <div class="workspace-layout">
-      <section class="showcase-col" aria-labelledby="showcase-heading">
-        <div class="section-head">
-          <div>
-            <h2 id="showcase-heading">Real-VIN Showcase Inventory</h2>
-            <p id="showcase-count" class="muted">61 of 61 vehicles</p>
-          </div>
-          <div class="filters-row">
-            <select id="filter-body-style" aria-label="Body style">
-              <option value="">All Types</option>
-              <option value="SUV">SUV</option>
-              <option value="Sedan">Sedan</option>
-              <option value="Coupe">Coupe</option>
-              <option value="Truck">Truck</option>
-              <option value="Hatchback">Hatchback</option>
-            </select>
-            <select id="filter-max-price" aria-label="Maximum price">
-              <option value="">Any Budget</option>
-              <option value="18000">Under $18,000</option>
-              <option value="22000">Under $22,000</option>
-              <option value="30000">Under $30,000</option>
-              <option value="40000">Under $40,000</option>
-            </select>
-            <select id="filter-drivetrain" aria-label="Claimed drivetrain">
-              <option value="">Any Drivetrain</option>
-              <option value="AWD">AWD / 4WD</option>
-              <option value="FWD">FWD</option>
-              <option value="RWD">RWD</option>
-            </select>
-            <select id="filter-make" aria-label="Make">
-              <option value="">All Makes</option>
-            </select>
-            <button id="unit-toggle" type="button" class="btn-secondary">Unit: Miles</button>
-            <button id="filter-reset" type="button" class="btn-secondary">Reset</button>
-          </div>
+      <div class="container hero-top">
+        <div>
+          <p class="eyebrow">Open Agentic Web · Public NHTSA &amp; EPA data · Runs in your browser</p>
+          <h1>Every model year, on the record.</h1>
+          <p class="hero-sub">
+            Choose a body type, a brand and a model. Recalls, owner complaints, crash tests, specifications and fuel economy from public NHTSA and EPA records — no listings, no prices.
+          </p>
         </div>
+      </div>
 
-        <div id="showcase-grid" class="car-grid"></div>
+      <div class="container">
+        <div id="podium-stage" class="podium-stage" tabindex="0" role="group" aria-roledescription="carousel"
+          aria-label="Body types. Use the left and right arrow keys to rotate.">
+          <div class="podium-floor" aria-hidden="true">
+            <div class="podium-shadow"></div>
+            <svg class="podium-rings" viewBox="0 0 400 120" focusable="false">
+              <ellipse class="ring ring-1" cx="200" cy="60" rx="150" ry="34" />
+              <ellipse class="ring ring-2" cx="200" cy="60" rx="150" ry="34" />
+              <ellipse class="ring ring-3" cx="200" cy="60" rx="150" ry="34" />
+              <ellipse class="ring-base" cx="200" cy="60" rx="186" ry="44" />
+              <ellipse class="ring-land" cx="200" cy="60" rx="150" ry="34" />
+            </svg>
+          </div>
+          <div class="podium-cars"></div>
+        </div>
+        <div id="segment-pills" class="segment-pills" role="group" aria-label="Body type"></div>
+        <p id="podium-live" class="sr-only" role="status"></p>
+
+        <section class="hero-brands" aria-labelledby="hero-brands-heading">
+          <div class="hero-brands-head">
+            <h2 id="hero-brands-heading">Brands with SUVs</h2>
+            <label for="hero-brand-search" class="sr-only">Filter brands</label>
+            <input id="hero-brand-search" type="search" placeholder="Search a brand…" autocomplete="off" />
+          </div>
+          <div id="hero-brand-list" class="hero-brand-list"></div>
+          <div id="hero-brand-panel" class="hero-brand-panel" hidden></div>
+        </section>
+      </div>
+    </header>
+    <!-- Async and after the hero markup: runs as soon as it loads, without waiting for script.js. -->
+    <script type="module" async src="./hero.js"></script>
+
+    <main class="container">
+      <div id="view-research">
+      <section id="brand-section" class="panel-card" aria-labelledby="brand-heading">
+        <div class="section-head">
+          <h2 id="brand-heading">1. Choose a brand</h2>
+          <label for="brand-search" class="sr-only">Filter brands</label>
+          <input id="brand-search" type="search" placeholder="Filter brands…" autocomplete="off" />
+        </div>
+        <div id="brand-grid" class="brand-grid"></div>
       </section>
 
-      <aside class="telemetry-col" aria-label="Live Audit, Shortlist, and Telemetry">
-        <section class="panel-card" aria-labelledby="audit-drawer-heading">
-          <h2 id="audit-drawer-heading">Live NHTSA Audit &amp; Claim-Diff</h2>
-          <div id="audit-drawer-body"></div>
-        </section>
-
-        <section class="panel-card" aria-labelledby="shortlist-heading">
-          <div class="panel-head-inline">
-            <h2 id="shortlist-heading">Comparison Shortlist</h2>
-            <span id="shortlist-count" class="muted">0 saved (v0)</span>
-          </div>
-          <ul id="shortlist-list" class="shortlist-list"></ul>
-          <button id="shortlist-clear" type="button" class="btn-secondary btn-small">Clear Shortlist</button>
-        </section>
-
-        <section class="panel-card" aria-labelledby="peer-panel-heading">
-          <h2 id="peer-panel-heading">Linked Partner &amp; Peer Inspector</h2>
-          <p class="muted">
-            Partner Audit Node: <a id="audit-node-link" href="http://localhost:8081/" target="_blank" rel="noopener">http://localhost:8081/carproof_audit_node</a>
-          </p>
-          <div id="peer-panel-body"></div>
-        </section>
-
-        <section class="panel-card" aria-labelledby="history-heading">
-          <div class="panel-head-inline">
-            <h2 id="history-heading">Offline Query History</h2>
-            <button id="history-clear" type="button" class="btn-link">Clear</button>
-          </div>
-          <ul id="history-list" class="trace-log"></ul>
-        </section>
-
-        <section class="panel-card" aria-labelledby="trace-heading">
-          <details open>
-            <summary id="trace-heading">Live Provenance &amp; API Trace</summary>
-            <ul id="trace-log" class="trace-log"></ul>
-          </details>
-        </section>
-      </aside>
-    </div>
-
-    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask CarProof Buyer Concierge</h2>
-      <p>
-        Ask the in-browser concierge to filter cars, manage your shortlist, inspect external agentic websites, or call the CarProof NHTSA Audit Node across origins (with your consent) to verify VINs, recalls, and complaints.
-      </p>
-      <p class="assistant-note">
-        Your messages and tool results go directly from your browser to your configured LLM provider. Cross-origin partner requests pause for your approval and show only the first 140 characters on the consent card.
-      </p>
-      <p id="assistant-status" role="status">
-        Connecting the assistant… If this message stays, the assistant could not load. You can still use the live NHTSA VIN auditor directly above.
-      </p>
-      <p id="provenance-status" class="provenance-banner" role="status">
-        ProvenanceGuard: Ready — verifies assistant VINs, NHTSA campaign IDs, and verdicts against actual tool &amp; partner receipts.
-      </p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+      <section id="picker" class="panel-card" aria-labelledby="picker-heading">
+        <h2 id="picker-heading">2. Choose a model and year</h2>
+        <div class="picker-row">
+          <p class="picker-brand">Brand: <strong id="selected-brand">No brand selected</strong></p>
+          <label for="model-select" class="sr-only">Model</label>
+          <select id="model-select" disabled></select>
+          <label for="year-select" class="sr-only">Model year</label>
+          <select id="year-select" disabled></select>
+          <button id="research-btn" type="button" class="btn-primary" disabled>Research</button>
         </div>
-        <div data-ns-slot="settings"></div>
-      </div>
-    </section>
-  </main>
+        <p id="picker-feedback" class="feedback-line" role="status"></p>
+        <div class="demo-chips" role="group" aria-label="Examples">
+          <span class="chips-label">Try:</span>
+          <button id="demo-chip-1" type="button" class="chip-btn">2019 Mazda CX-5</button>
+          <button id="demo-chip-2" type="button" class="chip-btn">Compare 2020 RAV4 vs CR-V</button>
+          <button id="demo-chip-3" type="button" class="chip-btn">Inspect partner audit node</button>
+        </div>
+      </section>
 
-  <footer class="site-footer container">
-    <p>
-      Open-source MIT / Apache-2.0 project for the Cognizant Open Agentic Web Challenge.
-      <a href="./agent-manifest.json">agent-manifest.json</a> ·
-      <a href="./links.json">links.json</a> ·
-      <a href="https://vpic.nhtsa.dot.gov/api/" target="_blank" rel="noopener">NHTSA vPIC</a>
-    </p>
-  </footer>
+      <div class="workspace-layout">
+        <section id="report-section" class="panel-card report-card" aria-labelledby="report-heading">
+          <h2 id="report-heading">Research</h2>
+          <div id="report-body"></div>
+        </section>
+
+        <aside class="side-col" aria-label="Compare and VIN check">
+          <section id="compare-panel" class="panel-card" aria-labelledby="compare-heading">
+            <div class="panel-head-inline">
+              <h2 id="compare-heading">Compare</h2>
+              <span id="compare-count" class="muted">0 of 4 (v0)</span>
+            </div>
+            <ul id="compare-list" class="compare-list"></ul>
+            <div class="report-actions">
+              <button id="compare-run" type="button" class="btn-primary btn-small" disabled>Compare side by side</button>
+              <button id="compare-clear" type="button" class="btn-secondary btn-small">Clear</button>
+            </div>
+            <p id="compare-feedback" class="feedback-line" role="status"></p>
+          </section>
+
+          <section id="vin-panel" class="panel-card" aria-labelledby="vin-heading">
+            <h2 id="vin-heading">Have a VIN or a listing?</h2>
+            <p class="muted">Paste a VIN to decode its exact trim and engine, or paste listing text with a VIN to check what the seller claims. You can also type a vehicle like "2019 Mazda CX-5", or a site URL to inspect.</p>
+            <form id="open-input-form" class="open-bar">
+              <label for="open-input" class="sr-only">VIN, listing text, vehicle or site URL</label>
+              <input id="open-input" type="text" placeholder="VIN, listing text, vehicle or URL…" autocomplete="off" />
+              <input id="vin-photo-input" type="file" accept="image/*" hidden />
+              <div class="report-actions">
+                <button type="submit" class="btn-primary btn-small">Check</button>
+                <button id="vin-photo-btn" type="button" class="btn-secondary btn-small">Scan VIN photo</button>
+              </div>
+            </form>
+            <p id="open-input-feedback" class="feedback-line" role="status"></p>
+          </section>
+
+
+
+        </aside>
+      </div>
+
+      <section id="compare-results" class="panel-card" aria-label="Comparison table">
+        <div id="compare-table"></div>
+      </section>
+      </div>
+      <section id="view-models" class="panel-card" aria-labelledby="models-heading" hidden>
+        <div class="section-head">
+          <h2 id="models-heading">All models</h2>
+          <p id="models-count" class="muted" role="status"></p>
+        </div>
+        <form id="models-filters" class="models-filters" role="search">
+          <label>Search
+            <input id="models-search" type="search" placeholder="e.g. CX-5, Mustang, Tacoma" autocomplete="off" />
+          </label>
+          <label>Brand
+            <select id="models-make"></select>
+          </label>
+          <label>Type
+            <select id="models-type"></select>
+          </label>
+          <label>Model year
+            <select id="models-year"></select>
+          </label>
+          <label>Status
+            <select id="models-status"></select>
+          </label>
+          <button id="models-reset" type="button" class="btn-link">Reset</button>
+        </form>
+        <div id="models-grid" class="models-grid"></div>
+        <div class="models-more-row">
+          <button id="models-more" type="button" class="btn-secondary" hidden>Show more</button>
+        </div>
+        <p class="muted models-note">
+          Models and years: NHTSA vPIC. Photos: the model's English Wikipedia article image, from Wikimedia Commons, credited on each card.
+          One photo per model, usually a recent generation, so it may not match every model year.
+        </p>
+      </section>
+
+    </main>
+
+    <footer class="site-footer container">
+      <p>
+        Data: <a href="https://www.nhtsa.gov/nhtsa-datasets-and-apis" target="_blank" rel="noopener">NHTSA</a> and
+        <a href="https://www.fueleconomy.gov/feg/ws/" target="_blank" rel="noopener">EPA FuelEconomy.gov</a>, U.S. model years.
+        Recall and complaint counts cover a whole model year, not one specific car.
+      </p>
+      <p>
+        Brand names and logos are trademarks of their respective owners and are used only to identify vehicles.
+        CarProof Research is not affiliated with or endorsed by any manufacturer.
+        Logos: <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a>.
+      </p>
+      <p>
+        Open source, MIT / Apache-2.0, for the Cognizant Open Agentic Web Challenge ·
+        <a href="./agent-manifest.json">agent-manifest.json</a> ·
+        <a href="./links.json">links.json</a>
+      </p>
+    </footer>
+    </div>
+  </div>
 </body>
 </html>
-

@@ -4,13 +4,15 @@ import { setReceiptRecorder } from "./site-actions.js";
 
 export class AssistantMount {
   static GREETING =
-    "I can filter our real-VIN vehicle showcase, manage your shortlist, inspect external Open Agentic Web sites, and ask the CarProof NHTSA Audit Node across origins to verify VINs, hardware recalls, and owner complaints.";
+    "I can research any car, SUV or truck by brand, model and year: recalls, owner complaints, crash-test ratings and fuel economy. I can compare model years, and, with your OK, ask the CarProof NHTSA Audit Node to decode a VIN and check what a seller claims.";
 
   static DIALOGS = {};
 
   static provenanceGuard = null;
 
   static async start() {
+    // The agent panel is off the pages for now (see partials/agent-panel.html): nothing to boot.
+    if (!document.querySelector("#agent-app")) return null;
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
@@ -57,14 +59,14 @@ export class AssistantMount {
         (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
         ? "Assistant ready — add your LLM provider key in AI model settings below to chat."
-        : "Assistant connected to this page and linked to CarProof NHTSA Audit Node.";
+        : "Assistant connected to CarProof Research and linked to the CarProof NHTSA Audit Node.";
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
       status.textContent =
-        "The assistant could not load. You can still use the live NHTSA VIN auditor and showcase directly.";
+        "The assistant could not load. The research tools above still work.";
       console.error("Assistant startup failed", error);
       return null;
     }
